@@ -76,6 +76,13 @@ Browser (Blazor WASM)
 
 Docker and Docker Compose are the only requirements.
 
+Clone the repo and navigate into the project folder:
+
+```bash
+git clone https://github.com/itzisumi/Festivo.git
+cd Festivo/Festivo
+```
+
 Generate the TLS certificate for the API Gateway on first run:
 
 ```powershell
