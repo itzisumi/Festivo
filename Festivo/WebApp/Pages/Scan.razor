@@ -1,0 +1,141 @@
+﻿@page "/scan"
+@using WebApp.DTOs
+@using WebApp.Services
+@inject AccessControlApiClient AccessApi
+@inject CrowdMonitorApiClient CrowdApi
+@inject NavigationManager Nav
+
+<h2 class="scan-title">Scan Entry / Exit</h2>
+<p class="page-help">Use a valid ticket code and choose if the attendee is entering or exiting.</p>
+
+<div class="scan-card">
+    <div class="page-toolbar">
+        <button class="back-btn" @onclick="GoDashboard">Back to Dashboard</button>
+    </div>
+
+    <input class="scan-input"
+           placeholder="Ticket Code"
+           @bind="ticketCode" />
+
+    <div class="scan-actions">
+        <button class="scan-btn primary" @onclick="ScanEntry">Scan Entry</button>
+        <button class="scan-btn secondary" @onclick="ScanExit">Scan Exit</button>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(errorText))
+    {
+        <p class="feedback-error">@errorText</p>
+    }
+    else if (!string.IsNullOrWhiteSpace(infoText))
+    {
+        <p class="feedback-message">@infoText</p>
+    }
+
+    @if (scanResult != null)
+    {
+        <div class="scan-result">
+            <p><span>Result:</span> @scanResult.Result</p>
+            <p><span>Reason:</span> @scanResult.Reason</p>
+            <p><span>Time:</span> @scanResult.Timestamp</p>
+        </div>
+    }
+
+    <div class="crowd-panel">
+        <div class="crowd-toolbar">
+            <div class="crowd-gate">
+                <label class="crowd-label">Gate ID</label>
+                <input class="scan-input crowd-input" @bind="gateId" />
+            </div>
+            <button class="ghost-btn" @onclick="LoadCrowd">Refresh Crowd</button>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(crowdError))
+        {
+            <p class="feedback-error">@crowdError</p>
+        }
+        else if (crowdState != null)
+        {
+            <div class="crowd-grid">
+                <div class="crowd-metric">
+                    <span class="crowd-key">People at Gate</span>
+                    <span class="crowd-value">@crowdState.Current</span>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    string ticketCode = "";
+    string gateId = "Gate-A";
+    ScanResponseDto? scanResult;
+    StageOccupancyDto? crowdState;
+    string? infoText;
+    string? errorText;
+    string? crowdError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadCrowd();
+    }
+
+    async Task ScanEntry()
+    {
+        await ExecuteScan("Entry", AccessApi.ScanEntry);
+    }
+
+    async Task ScanExit()
+    {
+        await ExecuteScan("Exit", AccessApi.ScanExit);
+    }
+
+    async Task ExecuteScan(string action, Func<string, Task<ScanResponseDto?>> scanAction)
+    {
+        if (string.IsNullOrWhiteSpace(ticketCode))
+        {
+            errorText = "Please enter a ticket code before scanning.";
+            infoText = null;
+            return;
+        }
+
+        try
+        {
+            scanResult = await scanAction(ticketCode.Trim());
+            errorText = null;
+            infoText = $"Scan {action.ToLowerInvariant()} completed.";
+            await LoadCrowd();
+        }
+        catch (Exception ex)
+        {
+            scanResult = null;
+            errorText = $"Scan failed: {ex.Message}";
+            infoText = null;
+        }
+    }
+
+    async Task LoadCrowd()
+    {
+        if (string.IsNullOrWhiteSpace(gateId))
+        {
+            crowdError = "Please enter a Gate ID.";
+            crowdState = null;
+            return;
+        }
+
+        try
+        {
+            crowdState = await CrowdApi.GetStageState(gateId);
+            crowdError = null;
+        }
+        catch (Exception ex)
+        {
+            crowdState = null;
+            crowdError = $"CrowdMonitor error: {ex.Message}";
+        }
+    }
+
+    void GoDashboard()
+    {
+        Nav.NavigateTo("/");
+    }
+}

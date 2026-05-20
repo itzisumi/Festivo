@@ -1,0 +1,19 @@
+﻿@inherits LayoutComponentBase
+
+<div class="page-shell">
+    <header class="top-nav">
+        <div class="top-brand">Festivo</div>
+        <nav class="top-links">
+            <NavLink href="/" Match="NavLinkMatch.All" class="top-link">Dashboard</NavLink>
+            <NavLink href="/TicketPurchase" class="top-link">Purchase</NavLink>
+            <NavLink href="/scan" class="top-link">Scan</NavLink>
+            <NavLink href="/status" class="top-link">Status</NavLink>
+        </nav>
+    </header>
+
+    <div class="page-wrapper">
+        <div class="page-content">
+            @Body
+        </div>
+    </div>
+</div>

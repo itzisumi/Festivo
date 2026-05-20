@@ -1,0 +1,41 @@
+﻿@page "/"
+@inject NavigationManager Nav
+
+<h1 class="dashboard-title">Festivo Dashboard</h1>
+<p class="dashboard-subtitle">
+    Choose an action to interact with tickets, gates and live notifications.
+</p>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card" @onclick="GoToPurchase">
+        <h2>Purchase Ticket</h2>
+        <p>Create a new ticket and receive a ticket code.</p>
+    </div>
+
+    <div class="dashboard-card" @onclick="GoToScan">
+        <h2>Scan Entry / Exit</h2>
+        <p>Simulate gate scans using a ticket code.</p>
+    </div>
+
+    <div class="dashboard-card" @onclick="GoToStatus">
+        <h2>Live Status</h2>
+        <p>View live system updates in real time.</p>
+    </div>
+</div>
+
+@code {
+    private void GoToPurchase()
+    {
+        Nav.NavigateTo("/TicketPurchase");
+    }
+
+    private void GoToScan()
+    {
+        Nav.NavigateTo("/scan");
+    }
+
+    private void GoToStatus()
+    {
+        Nav.NavigateTo("/status");
+    }
+}

@@ -1,0 +1,13 @@
+**/bin
+**/obj
+**/.idea
+**/.vs
+**/.vscode
+**/.git
+**/.gitignore
+**/*.user
+**/*.suo
+**/*.cache
+**/*.log
+**/node_modules
+docs

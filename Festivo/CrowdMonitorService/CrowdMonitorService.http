@@ -1,0 +1,6 @@
+@CrowdMonitorService_HostAddress = http://localhost:5190
+
+GET {{CrowdMonitorService_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

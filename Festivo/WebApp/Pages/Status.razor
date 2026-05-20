@@ -1,0 +1,119 @@
+﻿@page "/status"
+@implements IAsyncDisposable
+@using Microsoft.AspNetCore.SignalR.Client
+@inject Microsoft.Extensions.Options.IOptions<WebApp.Services.ApiOptions> ApiOptions
+@inject NavigationManager Nav
+
+<h2 class="status-title">Live Status</h2>
+<p class="page-help">Incoming notifications from the NotificationService are listed below.</p>
+
+<div class="status-card">
+    <div class="page-toolbar">
+        <button class="back-btn" @onclick="GoDashboard">Back to Dashboard</button>
+        <button class="ghost-btn" @onclick="ClearEvents" disabled="@(events.Count == 0)">Clear Events</button>
+    </div>
+
+    <div class="status-header">
+        <span class="status-chip @(connected ? "online" : "offline")">
+            @(connected ? "Connected" : "Disconnected")
+        </span>
+        <span class="status-counter">Events: @events.Count</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(connectionError))
+    {
+        <p class="feedback-error">@connectionError</p>
+    }
+    else if (!connected)
+    {
+        <p class="status-placeholder">Connecting to NotificationService...</p>
+    }
+    else if (events.Count == 0)
+    {
+        <p class="status-placeholder">No events yet.</p>
+    }
+    else
+    {
+        <ul class="status-list">
+            @foreach (var e in events)
+            {
+                <li class="status-item">
+                    <p class="status-item-time">@e.timestamp?.ToString("u")</p>
+                    <p class="status-item-type">@e.eventType</p>
+                    <p class="status-item-description">@e.description</p>
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private HubConnection? connection;
+    private bool connected = false;
+    private string? connectionError;
+
+    private List<NotificationEvent> events = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var hubUrl = ApiOptions.Value.NotificationHubUrl;
+            connection = new HubConnectionBuilder()
+                .WithUrl(hubUrl)
+                .WithAutomaticReconnect()
+                .Build();
+
+            connection.On<NotificationEvent>(
+                "ReceiveNotification",
+                evt =>
+                {
+                    events.Insert(0, evt);
+                    InvokeAsync(StateHasChanged);
+                });
+
+            await connection.StartAsync();
+            connected = true;
+            connectionError = null;
+        }
+        catch (Exception ex)
+        {
+            connected = false;
+            connectionError = $"Could not connect: {ex.Message}";
+        }
+    }
+
+    private void ClearEvents()
+    {
+        events.Clear();
+    }
+
+    private void GoDashboard()
+    {
+        Nav.NavigateTo("/");
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (connection is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await connection.DisposeAsync();
+        }
+        catch
+        {
+            
+        }
+    }
+
+    public class NotificationEvent
+    {
+        public string? eventType { get; set; }
+        public DateTimeOffset? timestamp { get; set; }
+        public string? description { get; set; }
+    }
+}

@@ -1,0 +1,68 @@
+###########################
+## Build and Binaries    ##
+###########################
+
+# Binaries for the solution
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+[Tt]emp/
+
+# Rider/Resharper cache, log files, and solution-specific configs
+.idea/
+*.iws
+*.iml
+*.ipr
+*.suo
+*.user
+*.pdb
+*.orig
+
+# Rider/Resharper caches (if not within .idea)
+_ReSharper.*/
+*.[Rr]e[Ss]harper/
+
+# Build results
+**/[Aa]rtifacts/
+**/[Bb]uild/
+
+# Packages directory (for packages restored via NuGet)
+**/packages/
+
+# Project files
+project.lock.json
+
+# Tooling
+.vs/ # Visual Studio temporary files
+/TestResults/
+
+# Logs
+*.log
+log.*.txt
+
+# Local environment overrides and TLS material
+docker/https/
+
+###########################
+## Dependency Management ##
+###########################
+
+# NuGet packages
+*.nupkg
+# The NuGet cache folders in the user's profile
+# You may want to ignore this if you are NOT using a central package repository in your solution.
+# If your project uses PackageReference, you likely don't need to ignore 'packages/' anymore.
+# But for safety, ignoring local nuget package files is standard.
+[Pp]ackages/
+
+###########################
+## Operating System      ##
+###########################
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+Desktop.ini

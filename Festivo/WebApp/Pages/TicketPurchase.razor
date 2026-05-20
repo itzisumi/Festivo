@@ -1,0 +1,62 @@
+﻿@page "/TicketPurchase"
+@inject TicketApiClient TicketApi
+@inject NavigationManager Nav
+@using WebApp.DTOs
+@using WebApp.Services
+
+<div class="purchase-page">
+    <h2 class="purchase-title">Purchase Ticket</h2>
+    <p class="page-help">Create a new ticket code for demo entry checks.</p>
+
+    <div class="purchase-card">
+        <div class="page-toolbar">
+            <button class="back-btn" @onclick="GoDashboard">Back to Dashboard</button>
+        </div>
+
+        <button class="purchase-btn" @onclick="Purchase">
+            Purchase Ticket
+        </button>
+
+        @if (!string.IsNullOrWhiteSpace(errorText))
+        {
+            <p class="feedback-error">@errorText</p>
+        }
+
+        @if (result != null)
+        {
+            <div class="purchase-result">
+                <p><span>TicketId:</span> @result.TicketId</p>
+                <p class="ticket-code">
+                    <span>TicketCode:</span> @result.TicketCode
+                </p>
+                <p><span>Purchased At:</span> @lastPurchaseAt?.ToString("u")</p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    TicketPurchaseResponseDto? result;
+    DateTimeOffset? lastPurchaseAt;
+    string? errorText;
+
+    async Task Purchase()
+    {
+        try
+        {
+            result = await TicketApi.PurchaseTicket();
+            lastPurchaseAt = DateTimeOffset.UtcNow;
+            errorText = null;
+        }
+        catch (Exception ex)
+        {
+            errorText = $"Purchase failed: {ex.Message}";
+            result = null;
+        }
+    }
+
+    void GoDashboard()
+    {
+        Nav.NavigateTo("/");
+    }
+}

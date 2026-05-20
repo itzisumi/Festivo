@@ -1,0 +1,30 @@
+﻿/Festivo/.idea/.idea.Festivo/.idea/indexLayout.xml
+/Festivo/.idea/.idea.Festivo/.idea/vcs.xml
+/Festivo/.idea/.idea.Festivo/.idea/encodings.xml
+/Festivo/.idea/.idea.Festivo/.idea/aws.xml
+
+# .NET build artifacts
+**/bin/
+**/obj/
+
+# IDEs
+.idea/
+.vs/
+
+# Rider / IntelliJ
+*.iml
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Logs
+*.log
+
+bin/
+obj/
+/packages/
+riderModule.iml
+/_ReSharper.Caches/
